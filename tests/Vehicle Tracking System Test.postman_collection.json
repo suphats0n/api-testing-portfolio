@@ -1,0 +1,183 @@
+{
+  "info": {
+    "_postman_id": "ef6d2b47-3892-49ce-9182-f609ce359252",
+    "name": "Vehicle Tracking System Test",
+    "description": "ชุดทดสอบ API สำหรับระบบติดตามรถยนต์ (Vehicle Tracking System)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "41974079",
+    "_collection_link": "https://go.postman.co/collection/41974079-ef6d2b47-3892-49ce-9182-f609ce359252?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Get All Vehicles",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response is an array', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/vehicles",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "vehicles"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Create New Vehicle",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Return success message', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.message).to.equal('Vehicle created successfully');",
+              "  pm.collectionVariables.set('new_vehicle_id', json.id);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"licensePlate\": \"TEST-888\",\n  \"driverName\": \"นายนิว ทดสอบ\",\n  \"driverPhone\": \"0812345678\",\n  \"brand\": \"Toyota\",\n  \"deviceStatus\": \"active\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/vehicles",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "vehicles"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Get Trips by Vehicle ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/trips?vehicleId=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "trips"
+          ],
+          "query": [
+            {
+              "key": "vehicleId",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Error - Missing Required Field",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 400 Bad Request', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Error message exists', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.error).to.contain('required');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"No License Plate Provided\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/vehicles",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "vehicles"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "new_vehicle_id",
+      "value": ""
+    }
+  ]
+}
